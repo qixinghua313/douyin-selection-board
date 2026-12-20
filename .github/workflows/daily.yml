@@ -1,0 +1,31 @@
+name: 每日自动筛品+文案
+on:
+  schedule:
+    - cron: "0 0 * * *"   # 每天北京时间8点（UTC 0点）
+  workflow_dispatch:        # 支持手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyyaml
+      - name: 运行每日流水线
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          ALLIANCE_APP_ID: ${{ secrets.ALLIANCE_APP_ID }}
+          ALLIANCE_APP_SECRET: ${{ secrets.ALLIANCE_APP_SECRET }}
+        run: python pipeline/run_daily.py
+      - name: 提交结果到仓库（看板自动更新）
+        run: |
+          git config user.name "daily-bot"
+          git config user.email "bot@local"
+          git add data/
+          git diff --cached --quiet || git commit -m "每日筛品结果 $(date +%F)"
+          git push

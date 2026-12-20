@@ -1,0 +1,31 @@
+# 每日筛品规则（可随时调整，次日生效）
+min_price: 9.9          # 最低价格：低于此值佣金空间太小
+max_price: 79.9         # 最高价格：短视频挂车黄金价格带上限
+min_commission_rate: 15 # 最低佣金率（%），联盟API接入后生效
+min_sales: 1000         # 最低总销量，剔除无转化验证的商品
+max_items_per_day: 10   # 每天最多展示多少个商品
+
+# 打分权重（总分100）
+score_weights:
+  sales_growth: 30      # 销量增速权重：抓上升期商品
+  commission: 25        # 佣金率
+  price_fit: 20         # 价格带适配度
+  competition: 15       # 竞争度（同款挂车视频越少分越高）
+  demo_appeal: 10       # 演示性：是否适合短视频可视化演示
+
+# 文案生成（LLM API，OpenAI兼容格式，密钥放在GitHub Secrets里，不进代码）
+llm:
+  base_url: "https://ark.cn-beijing.volces.com/api/v3"
+  model: "doubao-seed-1-6"
+  temperature: 0.8
+
+# 视频生成（接入即梦/可灵等API后启用）
+video:
+  enabled: false        # 资质和API就绪后改为true
+  style: "真人实拍感，厨房场景，竖版9:16，前3秒强钩子"
+
+# 风控约束（内置合规规则）
+risk_control:
+  max_publish_per_day: 3    # 新号每日发布上限
+  banned_words: ["第一", "最好", "绝对", "根治", "治疗", "特效", "国家级", "百分之百"]
+  require_review: true      # 每条视频发布前必须人工点“审核通过”
